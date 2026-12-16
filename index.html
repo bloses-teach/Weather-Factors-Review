@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weather Factors Review Game</title>
+<meta name="claude:search" content="A quiz game for students reviewing weather factors: wind, clouds, heat transfer, precipitation and air pressure. Questions and answer choices are shuffled every round, with scoring, streak bonuses and a results review. Similar to Blooket or Kahoot style classroom review games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dff1fb;--card:#ffffff;--ink:#14324a;--muted:#496780;--line:#b7d6ea;
+  --sky:#1b79c4;--sky-ink:#ffffff;--sun:#ffc83d;--good:#1f9d55;--good-bg:#d9f5e4;--bad:#c93b3b;--bad-bg:#fbdcdc;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d2233;--card:#16354d;--ink:#eaf5fd;--muted:#9fc0d6;--line:#2c5675;
+  --sky:#5db4f2;--sky-ink:#08202f;--sun:#ffd25e;--good:#58d08d;--good-bg:#173f2c;--bad:#ff8a8a;--bad-bg:#47232a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d2233;--card:#16354d;--ink:#eaf5fd;--muted:#9fc0d6;--line:#2c5675;
+  --sky:#5db4f2;--sky-ink:#08202f;--sun:#ffd25e;--good:#58d08d;--good-bg:#173f2c;--bad:#ff8a8a;--bad-bg:#47232a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;min-height:100vh}
+h1,h2,.display{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;font-weight:700;margin:0}
+main{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--sky);color:var(--sky-ink);border:0;border-radius:14px;padding:14px 26px;font-size:1.1rem;font-weight:800}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.start{text-align:center;padding:34px 22px}
+.start h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1}
+.start p{color:var(--muted);font-size:1.1rem;margin:14px auto 26px;max-width:42ch}
+.sun{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 10px color-mix(in srgb,var(--sun) 30%,transparent)}
+.hud{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800}
+.pill b{font-family:"Fredoka",sans-serif;font-size:1.15rem}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:var(--sky);border-radius:999px;transition:width .35s}
+.q{font-size:clamp(1.25rem,4.6vw,1.6rem);line-height:1.3;margin-bottom:18px}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:1.05rem;font-weight:800;min-height:56px}
+.choice:hover:not(:disabled){border-color:var(--sky)}
+.choice .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-family:"Fredoka",sans-serif}
+.choice.right{background:var(--good-bg);border-color:var(--good)}
+.choice.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.choice:disabled{cursor:default;opacity:1;color:var(--ink)}
+.fb{margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fb .msg{font-family:"Fredoka",sans-serif;font-size:1.25rem;font-weight:700}
+.msg.ok{color:var(--good)}.msg.no{color:var(--bad)}
+.end{text-align:center}
+.end h2{font-size:2rem}
+.big{font-family:"Fredoka",sans-serif;font-size:4rem;font-weight:700;line-height:1;margin:10px 0 4px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 20px}
+.review{text-align:left;margin-top:22px}
+.review h3{font-family:"Fredoka",sans-serif;margin:0 0 10px}
+.miss{border-top:2px solid var(--line);padding:12px 0}
+.miss p{margin:0 0 4px}.miss .you{color:var(--bad)}.miss .ans{color:var(--good)}
+.theme{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));display:none}
+.lbl{display:block;font-weight:800;margin-bottom:6px}
+#nm{width:100%;max-width:320px;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:14px}
+.start .err{color:var(--bad);margin:0 0 12px;font-size:1rem}
+.cert{text-align:center;background:var(--card);border:4px solid var(--good);border-radius:24px;padding:32px 20px}
+.seal{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:var(--good);color:var(--card);display:grid;place-items:center;font-family:"Fredoka",sans-serif;font-size:3rem;font-weight:700}
+.cert h2{font-size:clamp(1.6rem,6vw,2.2rem)}
+.cert p{margin:6px 0}
+.cert .sub{color:var(--muted);font-size:1.1rem}
+.cert .who{font-family:"Fredoka",sans-serif;font-size:clamp(1.8rem,7vw,2.6rem);font-weight:700;margin:18px 0 8px;overflow-wrap:anywhere}
+.cert .big{color:var(--good);margin:4px 0 8px}
+.cert .code{margin-top:18px;border-top:2px solid var(--line);padding-top:14px;color:var(--muted)}
+.cert .code b{font-family:"Fredoka",sans-serif;font-size:1.3rem;letter-spacing:.12em;color:var(--ink)}
+.hint{text-align:center;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <section id="start" class="card start">
+    <div class="sun" aria-hidden="true"></div>
+    <h1>Weather Factors Review</h1>
+    <p>15 questions on wind, clouds, heat and precipitation. Ten come from the review sheet and five are new twists on the same ideas. Everything is shuffled every time you play. Build a streak for bonus points.</p>
+    <label class="lbl" for="nm">Your name</label>
+    <input id="nm" type="text" maxlength="40" autocomplete="name" placeholder="First and last name">
+    <p class="err hidden" id="nerr">Enter your name so your teacher knows who finished.</p>
+    <div><button class="btn" id="go">Start game</button></div>
+  </section>
+
+  <section id="play" class="hidden">
+    <div class="hud">
+      <span class="pill">Question <b id="qn">1</b> of <b id="qt">15</b></span>
+      <span class="pill">Score <b id="sc">0</b></span>
+      <span class="pill">Streak <b id="st">0</b></span>
+      <span class="pill hidden" id="bn">New twist</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Progress"><i id="pb"></i></div>
+    <div class="card">
+      <h2 class="q" id="q"></h2>
+      <div class="choices" id="ch"></div>
+      <div class="fb hidden" id="fb">
+        <span class="msg" id="msg" aria-live="polite"></span>
+        <button class="btn" id="next">Next question</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="end" class="card end hidden">
+    <h2 id="endt">Nice work!</h2>
+    <div class="big"><span id="fs">0</span></div>
+    <div id="fsub" style="color:var(--muted)">points</div>
+    <p id="need" style="color:var(--muted)">You need at least 14 of 15 correct (90%) to finish the assignment. Look over the questions below, then try again with a new set.</p>
+    <div class="stats">
+      <span class="pill"><b id="fc">0</b> correct</span>
+      <span class="pill">Best streak <b id="fb2">0</b></span>
+    </div>
+    <button class="btn" id="again">Try again with new questions</button>
+    <div class="review hidden" id="rv"><h3>Review these</h3><div id="ml"></div></div>
+  </section>
+  <section id="cert" class="hidden" aria-label="Completion page">
+    <div class="cert">
+      <div class="seal" aria-hidden="true">✓</div>
+      <h2>Assignment complete</h2>
+      <p class="sub">Weather Factors Review</p>
+      <p class="who" id="cn"></p>
+      <p>finished with an accuracy of</p>
+      <div class="big" id="cp"></div>
+      <p id="cd"></p>
+      <p id="cdt" class="sub"></p>
+      <p class="code">Completion code <b id="cc"></b></p>
+    </div>
+    <p class="hint">Take a screenshot of this page and submit it as proof that you finished.</p>
+  </section>
+</main>
+
+<script>
+const BANK = [
+ {q:"True or False: Global winds blow over shorter distances than local winds.",c:["False","True"],a:"False"},
+ {q:"True or False: The amount of water vapor in the atmosphere that condenses and falls can be measured with a psychrometer.",c:["True","False"],a:"False"},
+ {q:"What cloud forms near the ground and looks like fluffy heaps of cotton?",c:["cumulonimbus","cirrus","stratus","cumulus"],a:"cumulus"},
+ {q:"What type of heat transfer occurs between two substances that are in contact?",c:["thermal energy","conduction","convection","radiation"],a:"conduction"},
+ {q:"What is any form of water that falls from a cloud called?",c:["condensation","dew","precipitation","evaporation"],a:"precipitation"},
+ {q:"Wind is caused by uneven heating of the atmosphere, which causes differences in…",c:["air pressure","latitude","winds","temperature"],a:"air pressure"},
+ {q:"Most of the troposphere is heated through…",c:["convection","conduction","radiation"],a:"convection"},
+ {q:"Clouds form when water vapor in the air…",c:["becomes liquid water or ice crystals","falls to the ground","is deposited as ice onto a solid surface"],a:"becomes liquid water or ice crystals"},
+ {q:"What is the transfer of heat by fluid movement (hot goes up and cold comes down)?",c:["conduction","convection","radiation"],a:"convection"},
+ {q:"Earth’s rotation makes global winds curve. This is called the…",c:["convection effect","rotational effect","Coriolis effect","global effect"],a:"Coriolis effect"},
+ {q:"Wind speed is measured by a(n)…",c:["thermometer","anemometer","hygrometer","barometer"],a:"anemometer"},
+ {q:"Clouds form when water vapor in air becomes liquid water in a process called…",c:["dew","condensation","precipitation","evaporation"],a:"condensation"},
+ {q:"What is the increased feeling of cold caused by wind?",c:["barometer effect","coldness factor","wind-chill factor","Coriolis effect"],a:"wind-chill factor"},
+ {q:"What are winds that blow steadily from specific directions over LONG distances?",c:["global winds","sea breeze","local winds","land breeze"],a:"global winds"},
+ {q:"What absorbs ultraviolet radiation that comes to Earth?",c:["dust","ozone","clouds","water vapor"],a:"ozone"},
+ {q:"Convection takes place because…",c:["cold air is less dense than warm air","cold air is more dense than warm air","warm air is more dense than humid air","warm and cold air have the same density"],a:"cold air is more dense than warm air"}
+];
+const GEN = [
+ {q:"Wind direction is measured by a(n)…",c:["wind vane","anemometer","barometer","hygrometer"],a:"wind vane"},
+ {q:"Air pressure is measured by a(n)…",c:["thermometer","barometer","anemometer","hygrometer"],a:"barometer"},
+ {q:"Which tool measures the amount of water vapor in the air?",c:["thermometer","anemometer","barometer","hygrometer"],a:"hygrometer"},
+ {q:"True or False: Local winds blow over shorter distances than global winds.",c:["True","False"],a:"True"},
+ {q:"What type of cloud is high, thin and wispy, and made of ice crystals?",c:["cumulus","cirrus","stratus","cumulonimbus"],a:"cirrus"},
+ {q:"Which tall, dark cloud produces thunderstorms?",c:["cirrus","stratus","cumulonimbus","cumulus"],a:"cumulonimbus"},
+ {q:"Heat from the Sun reaches Earth through space by…",c:["conduction","convection","radiation"],a:"radiation"},
+ {q:"What is the process of liquid water changing into water vapor?",c:["condensation","evaporation","precipitation","dew"],a:"evaporation"},
+ {q:"Warm air rises because it is…",c:["more dense than cold air","less dense than cold air","the same density as cold air"],a:"less dense than cold air"},
+ {q:"During the day, which local wind blows from the sea toward the land?",c:["land breeze","sea breeze","global wind","Coriolis wind"],a:"sea breeze"},
+ {q:"At night, which local wind blows from the land toward the water?",c:["land breeze","sea breeze","global wind","trade wind"],a:"land breeze"},
+ {q:"True or False: Wind blows from areas of low air pressure toward areas of high air pressure.",c:["True","False"],a:"False"},
+ {q:"A metal spoon gets hot when left in a pot of hot soup. This is an example of…",c:["conduction","convection","radiation"],a:"conduction"},
+ {q:"Which of these is NOT a form of precipitation?",c:["fog","sleet","hail","snow"],a:"fog"},
+ {q:"Global winds curve because of Earth’s…",c:["tilt","rotation","gravity","distance from the Sun"],a:"rotation"},
+ {q:"On a cold, windy day the air feels colder than the thermometer reading. This is caused by the…",c:["Coriolis effect","wind-chill factor","barometer effect","ozone layer"],a:"wind-chill factor"}
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck,i,score,streak,best,correct,missed,locked;
+
+function show(id){["start","play","end","cert"].forEach(s=>$(s).classList.toggle("hidden",s!==id))}
+function begin(){
+  const pick10=shuffle(BANK).slice(0,10);
+  const pick5=shuffle(GEN).slice(0,5).map(x=>({...x,g:true}));
+  deck=shuffle(pick10.concat(pick5)).map(x=>({q:x.q,a:x.a,g:x.g,c:shuffle(x.c)}));
+  i=0;score=0;streak=0;best=0;correct=0;missed=[];
+  $("qt").textContent=deck.length;
+  show("play");render();
+}
+function render(){
+  const d=deck[i];locked=false;
+  $("qn").textContent=i+1;$("sc").textContent=score;$("st").textContent=streak;
+  $("pb").style.width=(i/deck.length*100)+"%";
+  $("q").textContent=d.q;$("bn").classList.toggle("hidden",!d.g);
+  $("fb").classList.add("hidden");
+  const box=$("ch");box.innerHTML="";
+  d.c.forEach((t,n)=>{
+    const b=document.createElement("button");
+    b.className="choice";b.type="button";
+    b.innerHTML='<span class="k"></span><span class="t"></span>';
+    b.querySelector(".k").textContent="ABCD"[n];
+    b.querySelector(".t").textContent=t;
+    b.onclick=()=>pick(b,t);
+    box.appendChild(b);
+  });
+}
+function pick(btn,t){
+  if(locked)return;locked=true;
+  const d=deck[i],ok=t===d.a;
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.querySelector(".t").textContent===d.a)b.classList.add("right");
+  });
+  const m=$("msg");
+  if(ok){
+    streak++;best=Math.max(best,streak);correct++;
+    const gain=100+Math.min(streak-1,5)*20;score+=gain;
+    m.textContent="Correct! +"+gain;m.className="msg ok";
+  }else{
+    btn.classList.add("wrong");streak=0;
+    missed.push({q:d.q,you:t,a:d.a});
+    m.textContent="Not quite.";m.className="msg no";
+  }
+  $("sc").textContent=score;$("st").textContent=streak;
+  $("next").textContent=i===deck.length-1?"See results":"Next question";
+  $("fb").classList.remove("hidden");$("next").focus();
+}
+function finish(){
+  $("pb").style.width="100%";
+  const pct=Math.round(correct/deck.length*100);
+  if(pct>=90){showCert(pct);return}
+  $("endt").textContent="Not at 90% yet";
+  $("fs").textContent=score;$("fc").textContent=correct+" / "+deck.length;$("fb2").textContent=best;
+  const ml=$("ml");ml.innerHTML="";
+  missed.forEach(x=>{
+    const e=document.createElement("div");e.className="miss";
+    const p=document.createElement("p");p.textContent=x.q;
+    const y=document.createElement("p");y.className="you";y.textContent="You chose: "+x.you;
+    const a=document.createElement("p");a.className="ans";a.textContent="Answer: "+x.a;
+    e.append(p,y,a);ml.appendChild(e);
+  });
+  $("rv").classList.toggle("hidden",!missed.length);
+  show("end");window.scrollTo(0,0);
+}
+let studentName="";
+function hash(s){let h=5381;for(let k=0;k<s.length;k++)h=((h*33)^s.charCodeAt(k))>>>0;return h.toString(36).toUpperCase().padStart(6,"0").slice(-6)}
+function showCert(pct){
+  const now=new Date();
+  $("cn").textContent=studentName;
+  $("cp").textContent=pct+"%";
+  $("cd").textContent=correct+" of "+deck.length+" correct, "+score+" points, best streak "+best;
+  $("cdt").textContent=now.toLocaleDateString(undefined,{dateStyle:"long"})+" at "+now.toLocaleTimeString(undefined,{timeStyle:"short"});
+  $("cc").textContent=hash(studentName+"|"+now.toISOString().slice(0,16)+"|"+score+"|"+correct);
+  show("cert");window.scrollTo(0,0);
+}
+function start(){
+  const v=$("nm").value.trim();
+  if(!v){$("nerr").classList.remove("hidden");$("nm").focus();return}
+  studentName=v;begin();
+}
+$("go").onclick=start;$("again").onclick=begin;
+$("nm").onkeydown=e=>{if(e.key==="Enter")start()};
+$("next").onclick=()=>{i++;i>=deck.length?finish():render()};
+</script>
+</body>
+</html>
